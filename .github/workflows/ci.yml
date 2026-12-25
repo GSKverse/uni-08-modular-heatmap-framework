@@ -1,0 +1,25 @@
+name: Tests
+
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Build the example dataset
+        run: python examples/make_dataset.py
+      - name: Tests
+        run: python -m pytest tests/ -q
+      - name: Regenerate the example figure and summary
+        run: python examples/run_pipeline.py
+      - name: Summary
+        run: |
+          echo '### Superpathway summary (synthetic dataset)' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          python examples/run_pipeline.py | sed -n '3,20p' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
